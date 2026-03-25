@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Weather</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 15px;
+  width: 300px;
+  text-align: center;
+}
+
+input {
+  width: 70%;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #6366f1;
+  color: white;
+  cursor: pointer;
+}
+
+.weather {
+  margin-top: 20px;
+}
+
+.temp {
+  font-size: 40px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Weather App</h2>
+
+  <input type="text" id="city" placeholder="Enter city">
+  <button onclick="getWeather()">Search</button>
+
+  <div class="weather" id="weatherBox"></div>
+</div>
+
+<script>
+async function getWeather() {
+  const city = document.getElementById("city").value;
+
+  if (!city) {
+    alert("Enter a city");
+    return;
+  }
+
+  // Step 1: Get coordinates
+  const geo = await fetch(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`
+  );
+  const geoData = await geo.json();
+
+  if (!geoData.results) {
+    document.getElementById("weatherBox").innerHTML = "City not found";
+    return;
+  }
+
+  const { latitude, longitude, name, country } = geoData.results[0];
+
+  // Step 2: Get weather
+  const res = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code`
+  );
+
+  const data = await res.json();
+  const temp = data.current.temperature_2m;
+
+  document.getElementById("weatherBox").innerHTML = `
+    <h3>${name}, ${country}</h3>
+    <div class="temp">${temp}°C</div>
+  `;
+}
+</script>
+
+</body>
+</html>
